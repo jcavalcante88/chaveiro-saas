@@ -3,7 +3,7 @@ import { sincronizarPix } from "@/lib/pix";
 
 export type AcessoStatus = {
   liberado: boolean;
-  motivo: "trialing" | "active" | "trial_expirado" | "sem_assinatura" | "pagamento_pendente" | "cancelado" | "pix" | "pix_vencido";
+  motivo: "trialing" | "active" | "trial_expirado" | "sem_assinatura" | "pagamento_pendente" | "cancelado" | "pix" | "pix_vencido" | "assinatura_vencida";
   diasRestantesTrial: number | null;
 };
 
@@ -58,6 +58,14 @@ async function calcularAcesso(userId: string): Promise<AcessoStatus> {
       return { liberado: true, motivo: "pix", diasRestantesTrial: null };
     }
     return { liberado: false, motivo: "pix_vencido", diasRestantesTrial: null };
+  }
+
+  // Assinatura paga na Kiwify: vale até currentPeriodEnd (o aviso da Kiwify renova a data).
+  if (sub.status === "kiwify") {
+    if (sub.currentPeriodEnd && sub.currentPeriodEnd > agora) {
+      return { liberado: true, motivo: "active", diasRestantesTrial: null };
+    }
+    return { liberado: false, motivo: "assinatura_vencida", diasRestantesTrial: null };
   }
 
   if (sub.status === "past_due") {

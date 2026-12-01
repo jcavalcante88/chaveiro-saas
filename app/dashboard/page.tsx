@@ -72,7 +72,30 @@ function AssinaturaWall({ motivo }: { motivo: string }) {
     cancelado: { titulo: 'Assinatura cancelada', desc: 'Reative sua assinatura para voltar a usar o sistema.' },
     sem_assinatura: { titulo: 'Sem assinatura', desc: 'Crie uma assinatura para começar a usar o sistema.' },
     pix_vencido: { titulo: 'Seu mês pago no Pix acabou', desc: 'Pague mais um mês no Pix ou assine no cartão para continuar.' },
+    assinatura_vencida: { titulo: 'Sua assinatura venceu', desc: 'Renove por R$ 19,99/mês para voltar a usar o Chaveiro Pro.' },
   };
+  // Com a Kiwify ligada, um botão só: lá a pessoa escolhe Pix, cartão ou boleto.
+  if (process.env.KIWIFY_LINK) {
+    const info = msgs[motivo] ?? { titulo: 'Acesso bloqueado', desc: 'Entre em contato com o suporte.' };
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-4">
+        <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center text-3xl">🔒</div>
+        <h2 className="text-2xl font-bold text-gray-900">{info.titulo}</h2>
+        <p className="text-gray-600 max-w-sm">{info.desc}</p>
+        <form method="POST" action="/api/stripe/checkout" className="mt-2">
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 text-gray-900 font-bold rounded-lg hover:from-amber-500 hover:to-amber-600 transition"
+          >
+            Assinar por R$ 19,99/mês →
+          </button>
+        </form>
+        <p className="text-xs text-gray-500 max-w-sm">
+          Pix, cartão ou boleto. Use no pagamento o mesmo e-mail da sua conta. Depois de pagar, espere 1 minuto e atualize a página.
+        </p>
+      </div>
+    );
+  }
   const info = msgs[motivo] ?? { titulo: 'Acesso bloqueado', desc: 'Entre em contato com o suporte.' };
 
   return (

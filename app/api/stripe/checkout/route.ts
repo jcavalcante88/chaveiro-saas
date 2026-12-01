@@ -15,6 +15,17 @@ export async function POST(req: Request) {
     }
 
     const userId = session.user.id;
+
+    // Pagamento pela Kiwify (Pix, cartão ou boleto): o id da conta vai no link e
+    // volta no aviso da Kiwify (app/api/kiwify), que libera o acesso.
+    if (process.env.KIWIFY_LINK) {
+      const link = new URL(process.env.KIWIFY_LINK);
+      link.searchParams.set("email", session.user.email);
+      link.searchParams.set("src", userId);
+      link.searchParams.set("sck", userId);
+      return NextResponse.redirect(link.toString(), 303);
+    }
+
     if (!process.env.STRIPE_PRICE_ID) {
       return NextResponse.json({ error: "STRIPE_PRICE_ID não configurado" }, { status: 500 });
     }
